@@ -30,28 +30,29 @@ if (searchForm) {
             button.disabled = false;
         }
 
-        async function initializeDate(dateInput) {
-            try {
-                const flights = await api("/api/flights");
-                if (!flights.length) return;
-                const earliestDate = flights
-                    .map((flight) => flight.departure.slice(0, 10))
-                    .sort()[0];
-                dateInput.min = earliestDate;
-                dateInput.value = earliestDate;
-            } catch (error) {
-                const now = new Date();
-                const localDate = [
-                    now.getFullYear(),
-                    String(now.getMonth() + 1).padStart(2, "0"),
-                    String(now.getDate()).padStart(2, "0"),
-                ].join("-");
-                dateInput.min = localDate;
-                dateInput.value = localDate;
-                showToast(error.message);
-            }
-        }
     });
+}
+
+async function initializeDate(dateInput) {
+    try {
+        const flights = await api("/api/flights");
+        if (!flights.length) return;
+        const earliestDate = flights
+            .map((flight) => flight.departure.slice(0, 10))
+            .sort()[0];
+        dateInput.min = earliestDate;
+        dateInput.value = earliestDate;
+    } catch (error) {
+        const now = new Date();
+        const localDate = [
+            now.getFullYear(),
+            String(now.getMonth() + 1).padStart(2, "0"),
+            String(now.getDate()).padStart(2, "0"),
+        ].join("-");
+        dateInput.min = localDate;
+        dateInput.value = localDate;
+        showToast(error.message);
+    }
 }
 
 function showToast(message) {
