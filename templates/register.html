@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Register - SkyBook{% endblock %}
+{% block content %}
+<main class="auth-page">
+    <form class="card auth-card" method="post">
+        <p class="eyebrow">Create account</p>
+        <h1>Register for SkyBook</h1>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        <label>Full name
+            <input name="name" autocomplete="name" required>
+        </label>
+        <label>Email
+            <input name="email" type="email" autocomplete="email" required>
+        </label>
+        <label>Mobile number
+            <input name="mobile" autocomplete="tel" required>
+        </label>
+        <label>Password
+            <input name="password" type="password" minlength="6" required>
+        </label>
+        <button type="submit">Create account</button>
+        <p>Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+    </form>
+</main>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Book a Flight - SkyBook{% endblock %}
+{% block content %}
+<main class="page-shell narrow">
+    <form class="card form-card" method="post">
+        <p class="eyebrow">Flight search</p>
+        <h1>Plan your journey</h1>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        <div class="two-column">
+            <label>From (airport code)
+                <input name="origin" maxlength="3" placeholder="DEL" required>
+            </label>
+            <label>To (airport code)
+                <input name="destination" maxlength="3" placeholder="BOM" required>
+            </label>
+        </div>
+        <label>Travel date
+            <input name="travel_date" type="date" required>
+        </label>
+        <div class="two-column">
+            <label>Travellers
+                <input name="travellers" type="number" min="1" max="9" value="1" required>
+            </label>
+            <label>Travel class
+                <select name="travel_class">
+                    <option>Economy</option>
+                    <option>Business</option>
+                </select>
+            </label>
+        </div>
+        <button type="submit">Search flights</button>
+    </form>
+</main>
+{% endblock %}

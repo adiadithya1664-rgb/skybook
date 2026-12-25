@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Booking History - SkyBook{% endblock %}
+{% block content %}
+<main class="page-shell">
+    <p class="eyebrow">My reservations</p>
+    <h1>Booking history</h1>
+    <div class="flight-list">
+        {% for booking in bookings %}
+            <article class="card booking-card">
+                <div>
+                    <p>PNR <strong>{{ booking.pnr }}</strong></p>
+                    <h2>{{ booking.airline }} {{ booking.flight_number }}</h2>
+                    <p>{{ booking.origin }} → {{ booking.destination }}</p>
+                </div>
+                <div>
+                    <p>Status: <strong>{{ booking.status }}</strong></p>
+                    <p>{{ booking.seat_count }} seat(s) · {{ booking.travel_class }}</p>
+                </div>
+            </article>
+        {% else %}
+            <div class="empty-state">You have no bookings yet.</div>
+        {% endfor %}
+    </div>
+</main>
+{% endblock %}

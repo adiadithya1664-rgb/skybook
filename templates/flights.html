@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Available Flights - SkyBook{% endblock %}
+{% block content %}
+<main class="page-shell">
+    <p class="eyebrow">Available flights</p>
+    <h1>{{ criteria.origin }} → {{ criteria.destination }}</h1>
+    <p>{{ criteria.travel_date }} · {{ criteria.travellers }} traveller(s) · {{ criteria.travel_class }}</p>
+    <div class="flight-list">
+        {% for flight in flights %}
+            <article class="card flight-card">
+                <div>
+                    <p>{{ flight.airline }}</p>
+                    <h2>{{ flight.flight_number }}</h2>
+                    <p>{{ flight.seats_available }} seats available</p>
+                </div>
+                <div class="route">
+                    <strong>{{ flight.origin }}</strong>
+                    <span>{{ flight.duration }}</span>
+                    <strong>{{ flight.destination }}</strong>
+                </div>
+                <div class="price">
+                    <strong>₹{{ "%.0f"|format(flight.price) }}</strong>
+                    <p>per passenger</p>
+                    <a class="button" href="{{ url_for('payment', flight_id=flight.id) }}">Select</a>
+                </div>
+            </article>
+        {% else %}
+            <div class="empty-state">No flights match this route and date.</div>
+        {% endfor %}
+    </div>
+</main>
+{% endblock %}

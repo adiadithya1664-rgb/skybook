@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Booking Confirmed - SkyBook{% endblock %}
+{% block content %}
+<main class="page-shell narrow">
+    <section class="card confirmation">
+        <p class="eyebrow">Booking confirmed</p>
+        <h1>Thank you, {{ booking.passenger_name }}!</h1>
+        <p>Your PNR is <strong>{{ booking.pnr }}</strong></p>
+        <p>{{ booking.flight.airline }} {{ booking.flight.flight_number }}</p>
+        <p>{{ booking.flight.origin }} → {{ booking.flight.destination }}</p>
+        <p>{{ booking.seat_count }} seat(s) · {{ booking.travel_class }}</p>
+        <a class="button" href="{{ url_for('history') }}">View booking history</a>
+    </section>
+</main>
+{% endblock %}

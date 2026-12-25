@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Payment - SkyBook{% endblock %}
+{% block content %}
+<main class="page-shell narrow">
+    <form class="card form-card" method="post">
+        <p class="eyebrow">Demo payment</p>
+        <h1>Confirm and pay</h1>
+        <p>{{ flight.airline }} {{ flight.flight_number }} · {{ flight.origin }} → {{ flight.destination }}</p>
+        <p><strong>Amount: ₹{{ "%.0f"|format(amount) }}</strong></p>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        <label>Demo card number
+            <input name="card_number" inputmode="numeric" placeholder="1234 5678 9012 3456" required>
+        </label>
+        <div class="two-column">
+            <label>Expiry
+                <input name="expiry" placeholder="MM/YY" required>
+            </label>
+            <label>CVV
+                <input name="cvv" inputmode="numeric" maxlength="3" placeholder="123" required>
+            </label>
+        </div>
+        <p class="hint">This is a demo project. Do not enter real card details.</p>
+        <button type="submit">Pay and confirm booking</button>
+    </form>
+</main>
+{% endblock %}

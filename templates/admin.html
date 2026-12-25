@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Admin - SkyBook{% endblock %}
+{% block content %}
+<main class="page-shell">
+    <p class="eyebrow">Administrator</p>
+    <h1>Manage SkyBook</h1>
+    <section class="card table-card">
+        <h2>Add flight</h2>
+        <form class="admin-form" method="post" action="{{ url_for('add_flight') }}">
+            <input name="flight_number" placeholder="Flight number" required>
+            <input name="airline" placeholder="Airline" required>
+            <input name="origin" maxlength="3" placeholder="Origin" required>
+            <input name="destination" maxlength="3" placeholder="Destination" required>
+            <input name="departure" type="datetime-local" required>
+            <input name="arrival" type="datetime-local" required>
+            <input name="price" type="number" min="1" placeholder="Price" required>
+            <input name="seats" type="number" min="1" placeholder="Seats" required>
+            <button type="submit">Add flight</button>
+        </form>
+    </section>
+    <section class="card table-card">
+        <h2>Flights</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Flight</th><th>Route</th><th>Departure</th><th>Seats</th><th>Action</th></tr></thead>
+                <tbody>
+                {% for flight in flights %}
+                    <tr>
+                        <td>{{ flight.flight_number }} · {{ flight.airline }}</td>
+                        <td>{{ flight.origin }} → {{ flight.destination }}</td>
+                        <td>{{ flight.departure }}</td>
+                        <td>{{ flight.seats_available }}</td>
+                        <td>
+                            <form method="post" action="{{ url_for('delete_flight', flight_id=flight.id) }}">
+                                <button class="danger-button" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="card table-card">
+        <h2>Bookings</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>PNR</th><th>Passenger</th><th>Flight</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for booking in bookings %}
+                    <tr><td>{{ booking.pnr }}</td><td>{{ booking.passenger }}</td><td>{{ booking.flight_number }}</td><td>{{ booking.status }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="card table-card">
+        <h2>Users</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Role</th><th>Action</th></tr></thead>
+                <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td>{{ user.name }}</td><td>{{ user.email }}</td><td>{{ user.mobile }}</td>
+                        <td>{{ "Admin" if user.is_admin else "User" }}</td>
+                        <td>
+                            {% if user.id != session.get('user_id') %}
+                                <form method="post" action="{{ url_for('delete_user', user_id=user.id) }}">
+                                    <button class="danger-button" type="submit">Delete</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+{% endblock %}

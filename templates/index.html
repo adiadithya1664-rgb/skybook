@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}SkyBook - Airline Reservation{% endblock %}
+{% block content %}
+<header class="hero">
+    <div class="hero-copy">
+        <p class="eyebrow">Your journey starts here</p>
+        <h1>Where do you want to fly?</h1>
+        <p>Search available flights and reserve seats securely.</p>
+    </div>
+    <form id="search-form" class="search-panel">
+        <label>From
+            <input id="origin" maxlength="3" placeholder="DEL" required>
+        </label>
+        <label>To
+            <input id="destination" maxlength="3" placeholder="BOM" required>
+        </label>
+        <label>Departure
+            <input id="date" type="date" required>
+        </label>
+        <button type="submit">Search flights</button>
+    </form>
+</header>
+
+<main>
+    <section class="section">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Available flights</p>
+                <h2 id="results-title">Choose your route</h2>
+            </div>
+            <span id="result-count"></span>
+        </div>
+        <div id="results" class="flight-list">
+            <div class="empty-state">Enter your route above to see available flights.</div>
+        </div>
+    </section>
+</main>
+
+<dialog id="booking-dialog">
+    <form id="booking-form" method="dialog">
+        <button class="close-button" type="button" aria-label="Close">&times;</button>
+        <p class="eyebrow">Passenger details</p>
+        <h2 id="booking-flight-title">Book flight</h2>
+        <input id="flight-id" type="hidden">
+        <label>Full name
+            <input id="passenger-name" type="text" autocomplete="name" required>
+        </label>
+        <label>Email address
+            <input id="passenger-email" type="email" autocomplete="email" required>
+        </label>
+        <label>Seats
+            <input id="seat-count" type="number" min="1" max="9" value="1" required>
+        </label>
+        <p id="booking-summary"></p>
+        <button id="confirm-booking" type="submit">Confirm booking</button>
+    </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

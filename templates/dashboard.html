@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - SkyBook{% endblock %}
+{% block content %}
+<main class="page-shell">
+    <p class="eyebrow">Dashboard</p>
+    <h1>Welcome, {{ user.name }}</h1>
+    <div class="action-grid">
+        <a class="card action-card" href="{{ url_for('booking') }}">
+            <h2>Book a flight</h2>
+            <p>Search routes and reserve seats.</p>
+        </a>
+        <a class="card action-card" href="{{ url_for('history') }}">
+            <h2>Booking history</h2>
+            <p>View and cancel reservations.</p>
+        </a>
+    </div>
+    <section class="card table-card">
+        <h2>Recent bookings</h2>
+        {% if bookings %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>PNR</th><th>Flight</th><th>Route</th><th>Status</th></tr></thead>
+                    <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td>{{ booking.pnr }}</td>
+                            <td>{{ booking.flight_number }}</td>
+                            <td>{{ booking.origin }} → {{ booking.destination }}</td>
+                            <td>{{ booking.status }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No bookings yet.</p>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}
