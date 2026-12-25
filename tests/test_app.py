@@ -40,6 +40,13 @@ class AirlineAppTests(unittest.TestCase):
         self.assertEqual(flights.status_code, 200)
         self.assertGreater(len(flights.get_json()), 0)
 
+    def test_common_route_is_available_on_multiple_dates(self):
+        flights = self.client.get(
+            "/api/flights?origin=DEL&destination=BOM"
+        ).get_json()
+        dates = {flight["departure"][:10] for flight in flights}
+        self.assertGreaterEqual(len(dates), 12)
+
     def test_booking_and_cancellation(self):
         self.register_and_login()
         flight = self.client.get("/api/flights?origin=DEL&destination=BOM").get_json()[0]

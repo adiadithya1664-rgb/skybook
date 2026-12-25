@@ -8,9 +8,7 @@ const toast = document.querySelector("#toast");
 
 if (searchForm) {
     const dateInput = document.querySelector("#date");
-    const today = new Date().toISOString().slice(0, 10);
-    dateInput.min = today;
-    dateInput.value = today;
+    initializeDate(dateInput);
 
     searchForm.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -30,6 +28,28 @@ if (searchForm) {
             showToast(error.message);
         } finally {
             button.disabled = false;
+        }
+
+        async function initializeDate(dateInput) {
+            try {
+                const flights = await api("/api/flights");
+                if (!flights.length) return;
+                const earliestDate = flights
+                    .map((flight) => flight.departure.slice(0, 10))
+                    .sort()[0];
+                dateInput.min = earliestDate;
+                dateInput.value = earliestDate;
+            } catch (error) {
+                const now = new Date();
+                const localDate = [
+                    now.getFullYear(),
+                    String(now.getMonth() + 1).padStart(2, "0"),
+                    String(now.getDate()).padStart(2, "0"),
+                ].join("-");
+                dateInput.min = localDate;
+                dateInput.value = localDate;
+                showToast(error.message);
+            }
         }
     });
 }

@@ -129,41 +129,43 @@ def create_app(config=None):
     def seed_flights(db):
         now = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
         routes = [
-            ("AI101", "Air India", "DEL", "BOM", 1, 7, 6500),
-            ("6E202", "IndiGo", "DEL", "BLR", 2, 8, 7200),
-            ("UK303", "Vistara", "BOM", "GOI", 3, 6, 4800),
-            ("AI404", "Air India", "BLR", "DEL", 4, 7, 6900),
-            ("6E505", "IndiGo", "BOM", "DEL", 5, 7, 6100),
-            ("UK606", "Vistara", "GOI", "BOM", 6, 6, 5100),
-            ("AI707", "Air India", "DEL", "HYD", 7, 7, 5800),
-            ("6E808", "IndiGo", "HYD", "BLR", 8, 7, 5300),
-            ("UK909", "Vistara", "BLR", "GOI", 9, 7, 6200),
-            ("AI110", "Air India", "GOI", "DEL", 10, 8, 6700),
-            ("6E211", "IndiGo", "HYD", "DEL", 11, 7, 5900),
-            ("UK312", "Vistara", "DEL", "GOI", 12, 8, 7000),
+            ("AI101", "Air India", "DEL", "BOM", 7, 6500),
+            ("6E202", "IndiGo", "DEL", "BLR", 8, 7200),
+            ("UK303", "Vistara", "BOM", "GOI", 6, 4800),
+            ("AI404", "Air India", "BLR", "DEL", 7, 6900),
+            ("6E505", "IndiGo", "BOM", "DEL", 7, 6100),
+            ("UK606", "Vistara", "GOI", "BOM", 6, 5100),
+            ("AI707", "Air India", "DEL", "HYD", 7, 5800),
+            ("6E808", "IndiGo", "HYD", "BLR", 7, 5300),
+            ("UK909", "Vistara", "BLR", "GOI", 7, 6200),
+            ("AI110", "Air India", "GOI", "DEL", 8, 6700),
+            ("6E211", "IndiGo", "HYD", "DEL", 7, 5900),
+            ("UK312", "Vistara", "DEL", "GOI", 8, 7000),
         ]
-        for number, airline, origin, destination, day, duration_hours, price in routes:
-            departure = now + timedelta(days=day, hours=8)
-            arrival = departure + timedelta(hours=duration_hours)
-            db.execute(
-                """
-                INSERT INTO flights (
-                    flight_number, airline, origin, destination, departure,
-                    arrival, duration, price, seats_available
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    number,
-                    airline,
-                    origin,
-                    destination,
-                    departure.isoformat(),
-                    arrival.isoformat(),
-                    f"{duration_hours}h",
-                    price,
-                    24,
-                ),
-            )
+        for day in range(1, 13):
+            for number, airline, origin, destination, duration_hours, price in routes:
+                flight_number = number if day == 1 else f"{number}-{day}"
+                departure = now + timedelta(days=day, hours=8)
+                arrival = departure + timedelta(hours=duration_hours)
+                db.execute(
+                    """
+                    INSERT INTO flights (
+                        flight_number, airline, origin, destination, departure,
+                        arrival, duration, price, seats_available
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        flight_number,
+                        airline,
+                        origin,
+                        destination,
+                        departure.isoformat(),
+                        arrival.isoformat(),
+                        f"{duration_hours}h",
+                        price,
+                        24,
+                    ),
+                )
 
     def current_user():
         user_id = session.get("user_id")
