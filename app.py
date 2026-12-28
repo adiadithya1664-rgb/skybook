@@ -167,14 +167,23 @@ def create_app(config=None):
         for day in range(1, 13):
             for route_index, (
                 number,
-                _airline,
+                primary_airline,
                 origin,
                 destination,
                 duration_hours,
                 price,
             ) in enumerate(routes):
                 for slot in range(3):
-                    slot_code, slot_airline = slot_airlines[slot]
+                    primary_code = number[:2]
+                    other_airlines = [
+                        item for item in slot_airlines
+                        if item[0] != primary_code
+                    ]
+                    slot_options = [
+                        (primary_code, primary_airline),
+                        *other_airlines,
+                    ]
+                    slot_code, slot_airline = slot_options[slot]
                     if slot == 0:
                         base_number = number
                     else:
