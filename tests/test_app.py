@@ -47,6 +47,16 @@ class AirlineAppTests(unittest.TestCase):
         dates = {flight["departure"][:10] for flight in flights}
         self.assertGreaterEqual(len(dates), 12)
 
+    def test_all_airport_routes_are_seeded(self):
+        flights = self.client.get("/api/flights").get_json()
+        routes = {
+            (flight["origin"], flight["destination"])
+            for flight in flights
+        }
+        self.assertEqual(len(routes), 30)
+        self.assertIn(("MAA", "DEL"), routes)
+        self.assertIn(("DEL", "MAA"), routes)
+
     def test_booking_and_cancellation(self):
         self.register_and_login()
         flight = self.client.get("/api/flights?origin=DEL&destination=BOM").get_json()[0]

@@ -122,26 +122,43 @@ def create_app(config=None):
                 ),
             )
 
-        if db.execute("SELECT COUNT(*) FROM flights").fetchone()[0] == 0:
+        flight_count = db.execute("SELECT COUNT(*) FROM flights").fetchone()[0]
+        if flight_count < 360:
+            db.execute("DELETE FROM payments")
+            db.execute("DELETE FROM bookings")
+            db.execute("DELETE FROM flights")
             seed_flights(db)
         db.commit()
 
     def seed_flights(db):
         now = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
-        routes = [
-            ("AI101", "Air India", "DEL", "BOM", 7, 6500),
-            ("6E202", "IndiGo", "DEL", "BLR", 8, 7200),
-            ("UK303", "Vistara", "BOM", "GOI", 6, 4800),
-            ("AI404", "Air India", "BLR", "DEL", 7, 6900),
-            ("6E505", "IndiGo", "BOM", "DEL", 7, 6100),
-            ("UK606", "Vistara", "GOI", "BOM", 6, 5100),
-            ("AI707", "Air India", "DEL", "HYD", 7, 5800),
-            ("6E808", "IndiGo", "HYD", "BLR", 7, 5300),
-            ("UK909", "Vistara", "BLR", "GOI", 7, 6200),
-            ("AI110", "Air India", "GOI", "DEL", 8, 6700),
-            ("6E211", "IndiGo", "HYD", "DEL", 7, 5900),
-            ("UK312", "Vistara", "DEL", "GOI", 8, 7000),
+        airports = ["DEL", "BOM", "BLR", "GOI", "HYD", "MAA"]
+        airlines = [
+            ("AI", "Air India"),
+            ("6E", "IndiGo"),
+            ("UK", "Vistara"),
         ]
+        routes = []
+        route_index = 0
+        for origin in airports:
+            for destination in airports:
+                if origin == destination:
+                    continue
+                code, airline = airlines[route_index % len(airlines)]
+                duration_hours = 2 + (route_index % 7)
+                price = 4500 + (route_index * 180)
+                routes.append(
+                    (
+                        f"{code}{101 + route_index}",
+                        airline,
+                        origin,
+                        destination,
+                        duration_hours,
+                        price,
+                    )
+                )
+                route_index += 1
+
         for day in range(1, 13):
             for number, airline, origin, destination, duration_hours, price in routes:
                 flight_number = number if day == 1 else f"{number}-{day}"
