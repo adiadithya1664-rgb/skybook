@@ -57,6 +57,18 @@ class AirlineAppTests(unittest.TestCase):
         self.assertIn(("MAA", "DEL"), routes)
         self.assertIn(("DEL", "MAA"), routes)
 
+    def test_multiple_flights_per_route_and_date(self):
+        route_flights = self.client.get(
+            "/api/flights?origin=DEL&destination=BOM"
+        ).get_json()
+        date = route_flights[0]["departure"][:10]
+        flights = self.client.get(
+            f"/api/flights?origin=DEL&destination=BOM&date={date}"
+        ).get_json()
+        self.assertEqual(len(flights), 3)
+        airlines = {flight["airline"] for flight in flights}
+        self.assertEqual(airlines, {"Air India", "IndiGo", "Vistara"})
+
     def test_booking_and_cancellation(self):
         self.register_and_login()
         flight = self.client.get("/api/flights?origin=DEL&destination=BOM").get_json()[0]

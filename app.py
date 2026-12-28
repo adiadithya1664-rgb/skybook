@@ -123,7 +123,7 @@ def create_app(config=None):
             )
 
         flight_count = db.execute("SELECT COUNT(*) FROM flights").fetchone()[0]
-        if flight_count < 360:
+        if flight_count < 1080:
             db.execute("DELETE FROM payments")
             db.execute("DELETE FROM bookings")
             db.execute("DELETE FROM flights")
@@ -159,30 +159,52 @@ def create_app(config=None):
                 )
                 route_index += 1
 
+        slot_airlines = [
+            ("AI", "Air India"),
+            ("6E", "IndiGo"),
+            ("UK", "Vistara"),
+        ]
         for day in range(1, 13):
-            for number, airline, origin, destination, duration_hours, price in routes:
-                flight_number = number if day == 1 else f"{number}-{day}"
-                departure = now + timedelta(days=day, hours=8)
-                arrival = departure + timedelta(hours=duration_hours)
-                db.execute(
-                    """
-                    INSERT INTO flights (
-                        flight_number, airline, origin, destination, departure,
-                        arrival, duration, price, seats_available
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        flight_number,
-                        airline,
-                        origin,
-                        destination,
-                        departure.isoformat(),
-                        arrival.isoformat(),
-                        f"{duration_hours}h",
-                        price,
-                        24,
-                    ),
-                )
+            for route_index, (
+                number,
+                _airline,
+                origin,
+                destination,
+                duration_hours,
+                price,
+            ) in enumerate(routes):
+                for slot in range(3):
+                    slot_code, slot_airline = slot_airlines[slot]
+                    if slot == 0:
+                        base_number = number
+                    else:
+                        base_number = f"{slot_code}{101 + route_index}-{slot}"
+                    flight_number = f"{base_number}-D{day}"
+                    departure = now + timedelta(
+                        days=day,
+                        hours=8 + (slot * 3),
+                    )
+                    slot_duration = duration_hours + (slot % 2)
+                    arrival = departure + timedelta(hours=slot_duration)
+                    db.execute(
+                        """
+                        INSERT INTO flights (
+                            flight_number, airline, origin, destination, departure,
+                            arrival, duration, price, seats_available
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            flight_number,
+                            slot_airline,
+                            origin,
+                            destination,
+                            departure.isoformat(),
+                            arrival.isoformat(),
+                            f"{slot_duration}h",
+                            price + (slot * 600),
+                            24,
+                        ),
+                    )
 
     def current_user():
         user_id = session.get("user_id")
