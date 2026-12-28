@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+    <div class="page-transition" aria-hidden="true"></div>
     <nav class="top-nav">
         <a class="brand" href="{{ url_for('index') }}">SkyBook</a>
         <div class="nav-links">
@@ -24,5 +25,6 @@
         </div>
     </nav>
     {% block content %}{% endblock %}
+    <script src="{{ url_for('static', filename='ui.js') }}"></script>
 </body>
 </html>

@@ -629,3 +629,134 @@ dialog[open] {
         transition-duration: .01ms !important;
     }
 }
+
+.page-transition {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: linear-gradient(135deg, #101b3a, #2264dc);
+    transform: translateY(100%);
+    pointer-events: none;
+}
+
+body.page-leaving .page-transition {
+    animation: page-cover .22s ease-in forwards;
+}
+
+body.is-ready .page-transition {
+    animation: page-reveal .45s ease-out forwards;
+}
+
+.reveal {
+    opacity: 0;
+    transform: translateY(18px);
+}
+
+body.is-ready .reveal {
+    animation: reveal-in .55s ease-out forwards;
+    animation-delay: var(--reveal-delay, 0ms);
+}
+
+.table-row-reveal {
+    opacity: 0;
+}
+
+body.is-ready .table-row-reveal {
+    animation: row-enter .45s ease-out forwards;
+    animation-delay: var(--row-delay, 0ms);
+}
+
+.page-leaving .top-nav,
+.page-leaving .page-shell,
+.page-leaving .auth-page {
+    opacity: .35;
+    transform: scale(.985);
+    transition: opacity .18s ease, transform .18s ease;
+}
+
+.button-ripple {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.55);
+    transform: translate(-50%, -50%) scale(0);
+    pointer-events: none;
+    animation: ripple .55s ease-out;
+}
+
+button {
+    position: relative;
+    overflow: hidden;
+}
+
+.loading-button::after {
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-left: 8px;
+    border: 2px solid rgba(255,255,255,.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    vertical-align: -2px;
+    animation: spin-loader .7s linear infinite;
+}
+
+.auth-card,
+.form-card,
+.confirmation,
+.table-card,
+.action-card,
+.booking-card {
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.auth-card:hover,
+.form-card:hover,
+.confirmation:hover,
+.table-card:hover,
+.action-card:hover,
+.booking-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 42px rgba(16,27,58,.12);
+}
+
+input,
+select {
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 4px rgba(34,100,220,.12);
+    transform: translateY(-1px);
+}
+
+@keyframes page-cover {
+    to { transform: translateY(0); }
+}
+
+@keyframes page-reveal {
+    from { transform: translateY(0); }
+    to { transform: translateY(-100%); }
+}
+
+@keyframes reveal-in {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes row-enter {
+    from { opacity: 0; transform: translateX(-12px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes ripple {
+    to { transform: translate(-50%, -50%) scale(18); opacity: 0; }
+}
+
+@keyframes spin-loader {
+    to { transform: rotate(360deg); }
+}

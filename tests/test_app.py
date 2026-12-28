@@ -32,6 +32,8 @@ class AirlineAppTests(unittest.TestCase):
             "password": "secret123",
         })
         self.assertEqual(login.status_code, 302)
+        with self.client.session_transaction() as session:
+            self.assertTrue(session.permanent)
 
     def test_health_and_flights(self):
         health = self.client.get("/api/health")
@@ -103,6 +105,12 @@ class AirlineAppTests(unittest.TestCase):
         })
         self.assertEqual(response.status_code, 401)
 
+    def test_authenticated_user_is_redirected_from_login(self):
+        self.register_and_login()
+        response = self.client.get("/login")
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.location, "/dashboard")
+
     def test_demo_payment_creates_booking(self):
         self.register_and_login()
         flight = self.client.get("/api/flights?origin=DEL&destination=BOM").get_json()[0]
@@ -121,6 +129,9 @@ class AirlineAppTests(unittest.TestCase):
         })
         self.assertEqual(payment.status_code, 302)
         self.assertIn("/confirmation/", payment.location)
+        pnr = payment.location.rsplit("/", 1)[-1]
+        history = self.client.get("/history")
+        self.assertIn(pnr.encode(), history.data)
 
     def test_admin_login_and_panel(self):
         login = self.client.post("/login", data={

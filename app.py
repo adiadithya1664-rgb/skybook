@@ -35,6 +35,9 @@ def create_app(config=None):
         DATABASE=os.environ.get("AIRLINE_DB", str(DEFAULT_DATABASE)),
         SECRET_KEY=os.environ.get("SECRET_KEY", "development-only-change-this"),
         JSON_SORT_KEYS=False,
+        PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
     )
     if config:
         app.config.update(config)
@@ -388,6 +391,8 @@ def create_app(config=None):
 
     @app.route("/register", methods=["GET", "POST"])
     def register():
+        if current_user() is not None:
+            return redirect(url_for("dashboard"))
         if request.method == "POST":
             name = request.form.get("name", "").strip()
             email = request.form.get("email", "").strip().lower()
@@ -425,6 +430,8 @@ def create_app(config=None):
 
     @app.route("/login", methods=["GET", "POST"])
     def login():
+        if request.method == "GET" and current_user() is not None:
+            return redirect(url_for("dashboard"))
         if request.method == "POST":
             email = request.form.get("email", "").strip().lower()
             password = request.form.get("password", "")
@@ -435,6 +442,7 @@ def create_app(config=None):
             if user is None or not check_password_hash(user["password_hash"], password):
                 return render_template("login.html", error="Invalid email or password.")
             session.clear()
+            session.permanent = True
             session["user_id"] = user["id"]
             session["user_name"] = user["name"]
             session["is_admin"] = bool(user["is_admin"])
@@ -454,7 +462,9 @@ def create_app(config=None):
         bookings = get_db().execute(
             """
             SELECT b.pnr, b.status, b.seat_count, b.travel_class,
-                   f.flight_number, f.origin, f.destination, f.departure
+                   b.passenger_name, b.passenger_email, b.created_at,
+                   f.flight_number, f.airline, f.origin, f.destination,
+                   f.departure
             FROM bookings b
             JOIN flights f ON f.id = b.flight_id
             WHERE b.user_id = ?
@@ -603,10 +613,13 @@ def create_app(config=None):
         rows = get_db().execute(
             """
             SELECT b.pnr, b.status, b.seat_count, b.travel_class,
+                   b.passenger_name, b.passenger_email, b.created_at,
                    f.flight_number, f.airline, f.origin, f.destination,
-                   f.departure, f.arrival
+                   f.departure, f.arrival,
+                   p.amount
             FROM bookings b
             JOIN flights f ON f.id = b.flight_id
+            LEFT JOIN payments p ON p.booking_id = b.id
             WHERE b.user_id = ?
             ORDER BY b.created_at DESC
             """,

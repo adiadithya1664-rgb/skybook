@@ -19,13 +19,15 @@
         {% if bookings %}
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>PNR</th><th>Flight</th><th>Route</th><th>Status</th></tr></thead>
+                    <thead><tr><th>PNR</th><th>Flight</th><th>Route</th><th>Date</th><th>Seats</th><th>Status</th></tr></thead>
                     <tbody>
                     {% for booking in bookings %}
                         <tr>
                             <td>{{ booking.pnr }}</td>
                             <td>{{ booking.flight_number }}</td>
                             <td>{{ booking.origin }} → {{ booking.destination }}</td>
+                            <td>{{ booking.departure[:10] }}</td>
+                            <td>{{ booking.seat_count }}</td>
                             <td>{{ booking.status }}</td>
                         </tr>
                     {% endfor %}

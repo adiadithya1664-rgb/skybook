@@ -15,6 +15,10 @@
                 <div>
                     <p>Status: <strong>{{ booking.status }}</strong></p>
                     <p>{{ booking.seat_count }} seat(s) · {{ booking.travel_class }}</p>
+                    <p>Departure: {{ booking.departure[:10] }}</p>
+                    {% if booking.amount %}
+                        <p>Paid: ₹{{ "%.0f"|format(booking.amount) }}</p>
+                    {% endif %}
                 </div>
             </article>
         {% else %}
