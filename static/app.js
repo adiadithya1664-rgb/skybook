@@ -5,6 +5,9 @@ const resultCount = document.querySelector("#result-count");
 const bookingDialog = document.querySelector("#booking-dialog");
 const bookingForm = document.querySelector("#booking-form");
 const toast = document.querySelector("#toast");
+const originInput = document.querySelector("#origin");
+const destinationInput = document.querySelector("#destination");
+const swapButton = document.querySelector("#swap-route");
 
 if (searchForm) {
     const dateInput = document.querySelector("#date");
@@ -14,16 +17,18 @@ if (searchForm) {
         event.preventDefault();
         const button = searchForm.querySelector("button");
         button.disabled = true;
-        const origin = document.querySelector("#origin").value.trim().toUpperCase();
-        const destination = document.querySelector("#destination").value.trim().toUpperCase();
+        const origin = originInput.value.trim().toUpperCase();
+        const destination = destinationInput.value.trim().toUpperCase();
         const date = dateInput.value;
 
         try {
+            showLoading();
             const flights = await api(
                 `/api/flights?origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&date=${encodeURIComponent(date)}`
             );
             resultsTitle.textContent = `${origin} to ${destination}`;
             renderFlights(flights);
+            scrollToResults();
         } catch (error) {
             showToast(error.message);
         } finally {
@@ -32,6 +37,29 @@ if (searchForm) {
 
     });
 }
+
+if (swapButton) {
+    swapButton.addEventListener("click", () => {
+        const origin = originInput.value;
+        originInput.value = destinationInput.value;
+        destinationInput.value = origin;
+        swapButton.classList.remove("spin");
+        void swapButton.offsetWidth;
+        swapButton.classList.add("spin");
+    });
+}
+
+document.querySelectorAll("[data-origin][data-destination]").forEach((button) => {
+    button.addEventListener("click", () => {
+        originInput.value = button.dataset.origin;
+        destinationInput.value = button.dataset.destination;
+        originInput.closest(".search-panel").classList.add("route-pulse");
+        setTimeout(() => {
+            originInput.closest(".search-panel").classList.remove("route-pulse");
+        }, 500);
+        searchForm.requestSubmit();
+    });
+});
 
 async function initializeDate(dateInput) {
     try {
@@ -59,6 +87,24 @@ function showToast(message) {
     toast.textContent = message;
     toast.classList.add("show");
     setTimeout(() => toast.classList.remove("show"), 3500);
+}
+
+function showLoading() {
+    resultCount.textContent = "Searching...";
+    results.innerHTML = [0, 1, 2].map((item) => `
+        <div class="flight-card skeleton-card" style="--delay:${item * 90}ms">
+            <div class="skeleton skeleton-title"></div>
+            <div class="skeleton skeleton-route"></div>
+            <div class="skeleton skeleton-price"></div>
+        </div>
+    `).join("");
+}
+
+function scrollToResults() {
+    document.querySelector(".section").scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+    });
 }
 
 async function api(path, options = {}) {
@@ -101,17 +147,17 @@ function renderFlights(flights) {
         results.innerHTML = '<div class="empty-state">No flights match this route and date.</div>';
         return;
     }
-    results.innerHTML = flights.map((flight) => `
-        <article class="flight-card">
+    results.innerHTML = flights.map((flight, index) => `
+        <article class="flight-card reveal-card" style="--card-delay:${index * 90}ms">
             <div>
-                <p>${flight.airline}</p>
-                <h3>${flight.flight_number}</h3>
+                <p>${escapeHtml(flight.airline)}</p>
+                <h3>${escapeHtml(flight.flight_number)}</h3>
                 <p>${flight.seats_available} seats available</p>
             </div>
             <div class="route">
-                <div><strong>${flight.origin}</strong><p>${formatDate(flight.departure)}</p></div>
-                <div class="route-line">${flight.duration}<br>────────</div>
-                <div><strong>${flight.destination}</strong><p>${formatDate(flight.arrival)}</p></div>
+                <div><strong>${escapeHtml(flight.origin)}</strong><p>${formatDate(flight.departure)}</p></div>
+                <div class="route-line"><span>${escapeHtml(flight.duration)}</span><i></i><b class="route-plane">✈</b></div>
+                <div><strong>${escapeHtml(flight.destination)}</strong><p>${formatDate(flight.arrival)}</p></div>
             </div>
             <div class="price">
                 <strong>${formatMoney(flight.price)}</strong>
@@ -122,6 +168,16 @@ function renderFlights(flights) {
             </div>
         </article>
     `).join("");
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;",
+    })[character]);
 }
 
 if (results) {

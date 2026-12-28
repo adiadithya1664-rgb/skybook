@@ -2,6 +2,13 @@
 {% block title %}SkyBook - Airline Reservation{% endblock %}
 {% block content %}
 <header class="hero">
+    <div class="hero-orb orb-one"></div>
+    <div class="hero-orb orb-two"></div>
+    <div class="cloud cloud-one"></div>
+    <div class="cloud cloud-two"></div>
+    <div class="plane-trail" aria-hidden="true">
+        <span>✈</span>
+    </div>
     <div class="hero-copy">
         <p class="eyebrow">Your journey starts here</p>
         <h1>Where do you want to fly?</h1>
@@ -9,16 +16,31 @@
     </div>
     <form id="search-form" class="search-panel">
         <label>From
-            <input id="origin" maxlength="3" placeholder="DEL" required>
+            <input id="origin" maxlength="3" placeholder="DEL" list="airport-list" autocomplete="off" required>
         </label>
+        <button id="swap-route" class="swap-button" type="button" aria-label="Swap origin and destination" title="Swap airports">⇄</button>
         <label>To
-            <input id="destination" maxlength="3" placeholder="BOM" required>
+            <input id="destination" maxlength="3" placeholder="BOM" list="airport-list" autocomplete="off" required>
         </label>
         <label>Departure
             <input id="date" type="date" required>
         </label>
         <button type="submit">Search flights</button>
     </form>
+    <datalist id="airport-list">
+        <option value="DEL">Delhi</option>
+        <option value="BOM">Mumbai</option>
+        <option value="BLR">Bangalore</option>
+        <option value="GOI">Goa</option>
+        <option value="HYD">Hyderabad</option>
+        <option value="MAA">Chennai</option>
+    </datalist>
+    <div class="popular-routes" aria-label="Popular routes">
+        <span>Popular:</span>
+        <button type="button" data-origin="DEL" data-destination="BOM">DEL → BOM</button>
+        <button type="button" data-origin="BLR" data-destination="GOI">BLR → GOI</button>
+        <button type="button" data-origin="MAA" data-destination="DEL">MAA → DEL</button>
+    </div>
 </header>
 
 <main>
@@ -30,7 +52,7 @@
             </div>
             <span id="result-count"></span>
         </div>
-        <div id="results" class="flight-list">
+        <div id="results" class="flight-list" aria-live="polite">
             <div class="empty-state">Enter your route above to see available flights.</div>
         </div>
     </section>
