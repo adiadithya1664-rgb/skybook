@@ -39,8 +39,8 @@ document.querySelectorAll("a[href]").forEach((link) => {
 document.querySelectorAll("form").forEach((form) => {
     form.addEventListener("submit", () => {
         const button = form.querySelector("button[type='submit']");
-        if (!button || button.disabled) return;
-        button.disabled = true;
+        if (!button) return;
+        form.setAttribute("aria-busy", "true");
         button.dataset.originalText = button.textContent;
         button.classList.add("loading-button");
         button.textContent = "Please wait...";
