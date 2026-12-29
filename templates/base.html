@@ -6,7 +6,19 @@
     <title>{% block title %}SkyBook{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body class="{{ 'landing-page' if request.endpoint == 'index' else 'inner-page' }}">
+    <div class="inner-sky" aria-hidden="true">
+        <span class="sky-blob sky-blob-one"></span>
+        <span class="sky-blob sky-blob-two"></span>
+        <span class="sky-blob sky-blob-three"></span>
+        <span class="sky-cloud sky-cloud-one"></span>
+        <span class="sky-cloud sky-cloud-two"></span>
+        <span class="sky-orbit"></span>
+        <span class="sky-plane">✈</span>
+        <span class="sky-sparkle sparkle-one">✦</span>
+        <span class="sky-sparkle sparkle-two">✦</span>
+        <span class="sky-sparkle sparkle-three">✧</span>
+    </div>
     <div class="scroll-progress" aria-hidden="true"></div>
     <div class="page-transition" aria-hidden="true"></div>
     <nav class="top-nav">
