@@ -1056,7 +1056,7 @@ select:focus-visible {
 .inner-sky { display: none; }
 
 body.inner-page {
-    background: #e8f2ff;
+    background: #07152e;
 }
 
 body.inner-page .inner-sky {
@@ -1066,7 +1066,9 @@ body.inner-page .inner-sky {
     display: block;
     overflow: hidden;
     background:
-        linear-gradient(128deg, #d9ecff 0%, #f5f8ff 38%, #e6e8ff 70%, #d9f3ff 100%);
+        radial-gradient(ellipse at 12% 18%, rgba(35,111,226,.3), transparent 45%),
+        radial-gradient(ellipse at 86% 78%, rgba(113,53,201,.24), transparent 46%),
+        linear-gradient(128deg, #07152e 0%, #0b2c55 38%, #17143e 72%, #062b3e 100%);
     background-size: 220% 220%;
     animation: sky-color-shift 18s ease-in-out infinite alternate;
     pointer-events: none;
@@ -1082,7 +1084,7 @@ body.inner-page > .auth-page {
 }
 
 body.inner-page .card {
-    background-color: rgba(255,255,255,.84);
+    background-color: rgba(255,255,255,.93);
     backdrop-filter: blur(18px);
 }
 
@@ -1093,14 +1095,14 @@ body.inner-page .card {
     aspect-ratio: 1;
     border-radius: 50%;
     filter: blur(30px);
-    opacity: .74;
+    opacity: .96;
     will-change: transform;
 }
 
 .sky-blob-one {
     top: -48%;
     left: -18%;
-    background: radial-gradient(circle, rgba(47,137,255,.68), rgba(77,168,255,.22) 42%, transparent 71%);
+    background: radial-gradient(circle, rgba(35,126,255,.88), rgba(40,138,255,.35) 42%, transparent 71%);
     animation: sky-blob-drift-one 22s ease-in-out infinite alternate;
 }
 
@@ -1108,7 +1110,7 @@ body.inner-page .card {
     top: 12%;
     right: -31%;
     width: min(73vw, 900px);
-    background: radial-gradient(circle, rgba(124,117,255,.46), rgba(132,171,255,.2) 44%, transparent 72%);
+    background: radial-gradient(circle, rgba(151,88,255,.72), rgba(102,103,255,.3) 44%, transparent 72%);
     animation: sky-blob-drift-two 26s ease-in-out infinite alternate;
 }
 
@@ -1116,7 +1118,7 @@ body.inner-page .card {
     bottom: -63%;
     left: 18%;
     width: min(72vw, 860px);
-    background: radial-gradient(circle, rgba(35,206,231,.4), rgba(72,185,255,.16) 45%, transparent 72%);
+    background: radial-gradient(circle, rgba(16,208,227,.66), rgba(26,144,255,.28) 45%, transparent 72%);
     animation: sky-blob-drift-three 24s ease-in-out infinite alternate;
 }
 
@@ -1127,9 +1129,9 @@ body.inner-page .card {
     width: 180px;
     height: 42px;
     border-radius: 50px;
-    background: rgba(255,255,255,.78);
-    filter: blur(2px);
-    opacity: .65;
+    background: rgba(220,239,255,.66);
+    filter: blur(3px) drop-shadow(0 0 24px rgba(121,190,255,.24));
+    opacity: .72;
     animation: cloud-drift 48s linear infinite;
 }
 
@@ -1145,7 +1147,7 @@ body.inner-page .card {
 .sky-cloud::before { left: 24px; width: 72px; height: 72px; }
 .sky-cloud::after { right: 20px; width: 90px; height: 90px; }
 .sky-cloud-one { top: 21%; }
-.sky-cloud-two { top: 72%; width: 130px; opacity: .48; animation-duration: 62s; animation-delay: -31s; }
+.sky-cloud-two { top: 72%; width: 130px; opacity: .58; animation-duration: 62s; animation-delay: -31s; }
 
 .sky-orbit {
     position: absolute;
@@ -1154,9 +1156,9 @@ body.inner-page .card {
     display: block;
     width: min(82vw, 1040px);
     aspect-ratio: 1;
-    border: 1px solid rgba(38,100,203,.16);
+    border: 1px solid rgba(167,204,255,.26);
     border-radius: 50%;
-    box-shadow: 0 0 50px rgba(78,145,255,.1), inset 0 0 50px rgba(78,145,255,.08);
+    box-shadow: 0 0 65px rgba(78,145,255,.2), inset 0 0 50px rgba(78,145,255,.12);
     transform: translate(-50%, -50%) rotate(-14deg);
     animation: orbit-rotate 70s linear infinite;
 }
@@ -1166,7 +1168,7 @@ body.inner-page .card {
     top: 29%;
     left: -70px;
     display: block;
-    color: rgba(24,86,190,.72);
+    color: rgba(190,224,255,.96);
     font-size: 2rem;
     filter: drop-shadow(0 5px 8px rgba(35,92,184,.24));
     animation: inner-plane-flight 24s ease-in-out infinite;
@@ -1189,12 +1191,32 @@ body.inner-page .card {
     background: transparent;
 }
 
+.inner-page .auth-page::before,
+.inner-page .auth-page::after {
+    border-color: rgba(177,211,255,.3);
+    box-shadow: 0 0 45px rgba(89,151,255,.16);
+}
+
+.inner-page .page-shell > h1 {
+    color: #f4f8ff;
+    text-shadow: 0 4px 22px rgba(0,0,0,.2);
+}
+
+.inner-page .page-shell > p:not(.eyebrow) {
+    color: #d4e4ff;
+}
+
+.inner-page .empty-state {
+    color: var(--text);
+    background: rgba(255,255,255,.93);
+}
+
 .inner-page .page-shell::before {
-    background: radial-gradient(circle, rgba(106,166,255,.2), rgba(115,171,255,0) 72%);
+    background: radial-gradient(circle, rgba(82,160,255,.32), rgba(115,171,255,0) 72%);
 }
 
 .inner-page .page-shell::after {
-    color: rgba(34,100,220,.28);
+    color: rgba(186,220,255,.48);
 }
 
 @keyframes sky-color-shift {

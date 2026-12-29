@@ -15,7 +15,7 @@
             </label>
         </div>
         <label>Travel date
-            <input name="travel_date" type="date" required>
+            <input name="travel_date" type="date" min="{{ earliest_date or '' }}" value="{{ earliest_date or '' }}" required>
         </label>
         <div class="two-column">
             <label>Travellers

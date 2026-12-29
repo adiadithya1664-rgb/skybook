@@ -184,6 +184,10 @@ if (results) {
     results.addEventListener("click", (event) => {
         const button = event.target.closest("[data-flight-id]");
         if (!button) return;
+        if (document.body.dataset.authenticated !== "true") {
+            showToast("Log in or create an account to book this flight.");
+            return;
+        }
         const flight = JSON.parse(decodeURIComponent(button.dataset.flight));
         document.querySelector("#flight-id").value = flight.id;
         document.querySelector("#booking-flight-title").textContent =

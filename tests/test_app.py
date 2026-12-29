@@ -71,6 +71,18 @@ class AirlineAppTests(unittest.TestCase):
         airlines = {flight["airline"] for flight in flights}
         self.assertEqual(airlines, {"Air India", "IndiGo", "Vistara"})
 
+    def test_booking_form_defaults_to_earliest_available_date(self):
+        self.register_and_login()
+        flights = self.client.get("/api/flights").get_json()
+        earliest_date = min(flight["departure"][:10] for flight in flights)
+
+        response = self.client.get("/booking")
+
+        expected_date_fields = (
+            f'min="{earliest_date}" value="{earliest_date}"'
+        ).encode()
+        self.assertIn(expected_date_fields, response.data)
+
     def test_booking_and_cancellation(self):
         self.register_and_login()
         flight = self.client.get("/api/flights?origin=DEL&destination=BOM").get_json()[0]

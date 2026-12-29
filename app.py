@@ -478,6 +478,13 @@ def create_app(config=None):
     @app.route("/booking", methods=["GET", "POST"])
     @login_required
     def booking():
+        earliest_date = get_db().execute(
+            """
+            SELECT MIN(substr(departure, 1, 10))
+            FROM flights
+            WHERE seats_available > 0
+            """
+        ).fetchone()[0]
         if request.method == "POST":
             origin = request.form.get("origin", "").strip().upper()
             destination = request.form.get("destination", "").strip().upper()
@@ -489,13 +496,25 @@ def create_app(config=None):
             except ValueError:
                 travellers = 0
             if len(origin) != 3 or len(destination) != 3 or origin == destination:
-                return render_template("booking.html", error="Enter two different airport codes.")
+                return render_template(
+                    "booking.html",
+                    error="Enter two different airport codes.",
+                    earliest_date=earliest_date,
+                )
             if not 1 <= travellers <= 9:
-                return render_template("booking.html", error="Travellers must be from 1 to 9.")
+                return render_template(
+                    "booking.html",
+                    error="Travellers must be from 1 to 9.",
+                    earliest_date=earliest_date,
+                )
             try:
                 validate_date(travel_date)
             except APIError as error:
-                return render_template("booking.html", error=error.message)
+                return render_template(
+                    "booking.html",
+                    error=error.message,
+                    earliest_date=earliest_date,
+                )
             session["booking"] = {
                 "origin": origin,
                 "destination": destination,
@@ -504,7 +523,7 @@ def create_app(config=None):
                 "travel_class": travel_class,
             }
             return redirect(url_for("flights"))
-        return render_template("booking.html")
+        return render_template("booking.html", earliest_date=earliest_date)
 
     @app.route("/flights")
     @login_required

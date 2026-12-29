@@ -107,6 +107,7 @@ document.querySelectorAll("a[href]").forEach((link) => {
 
 document.querySelectorAll("form").forEach((form) => {
     form.addEventListener("submit", () => {
+        if (form.id === "search-form") return;
         const button = form.querySelector("button[type='submit']");
         if (!button) return;
         form.setAttribute("aria-busy", "true");
